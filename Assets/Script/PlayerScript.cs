@@ -2,9 +2,26 @@ using UnityEngine;
 
 public class PlayerScript : MonoBehaviour
 {
+    AudioManager audioManager;
+
+    private void Awake()
+    {
+        GameObject audioObj = GameObject.FindGameObjectWithTag("Audio");
+        if (audioObj != null)
+        {
+            audioManager = audioObj.GetComponent<AudioManager>();
+        }
+        else
+        {
+            Debug.LogError("No GameObject with tag 'Audio' found in the scene.");
+        }
+    }
+
     [Header("Movement")]
     public float moveSpeed = 5f;
     public float jumpForce = 15f;
+    public float footstepInterval = 0.5f;
+    private float footstepTimer;
 
     [Header("Ground Check")]
     public Transform groundCheck;
@@ -27,14 +44,30 @@ public class PlayerScript : MonoBehaviour
     void Update()
     {
         float move = Input.GetAxisRaw("Horizontal");
-        Debug.Log(move);
-        // GERAK KIRI KANAN
+
+        // GERAK
         rb.linearVelocity = new Vector2(move * moveSpeed, rb.linearVelocity.y);
 
-        // ANIMASI RUN
+        // ANIMASI
         anim.SetBool("IsRunning", move != 0);
 
-        // FLIP KARAKTER
+        // FOOTSTEP TIMER
+        if (move != 0 && IsGrounded)
+        {
+            footstepTimer -= Time.deltaTime;
+
+            if (footstepTimer <= 0)
+            {
+                audioManager.playSFX(audioManager.walk);
+                footstepTimer = footstepInterval;
+            }
+        }
+        else
+        {
+            footstepTimer = 0;
+        }
+
+        // FLIP
         if (move != 0)
         {
             sr.flipX = move < 0;
@@ -49,13 +82,15 @@ public class PlayerScript : MonoBehaviour
 
         anim.SetBool("IsGrounded", IsGrounded);
 
-        // LOMPAT
+        // JUMP
         if (Input.GetKeyDown(KeyCode.Space) && IsGrounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             anim.SetTrigger("Jump");
+            audioManager.playSFX(audioManager.jump);
         }
     }
+
     void OnDrawGizmosSelected()
     {
         if (groundCheck == null) return;
