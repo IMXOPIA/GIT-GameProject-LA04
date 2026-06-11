@@ -5,7 +5,6 @@ public class Coin : MonoBehaviour
     AudioManager audioManager;
     private void Awake()
     {
-        // Fix: Find the first GameObject with tag "Audio" and get its AudioManager component
         GameObject audioObj = GameObject.FindGameObjectWithTag("Audio");
         if (audioObj != null)
         {

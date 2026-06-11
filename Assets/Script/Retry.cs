@@ -1,5 +1,3 @@
-// Rename or remove this duplicate class definition to resolve CS0101.
-// For example, if you have another GameOverUI class elsewhere, you can rename this one:
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
